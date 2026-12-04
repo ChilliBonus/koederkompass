@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Angelwissen",
+  "short_name": "Angelwissen",
+  "description": "Fischart wählen, Angel-Tipps durchblättern und komplett offline am Wasser nutzen.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f0e5",
+  "theme_color": "#174f78",
+  "categories": ["reference"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b120f">
+    <meta name="description" content="Angelwissen – Fischart wählen, Tipps durchblättern, offline nutzbar am Wasser.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Angelwissen">
+    <title>Angelwissen</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="farbwahl.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Wissen am Wasser</p>
+          <h1>Angelwissen</h1>
+        </div>
+        <div class="top-actions">
+          <label class="bundesland-control" for="bundesland-select">
+            <span>Bundesland</span>
+            <select id="bundesland-select">
+              <option>Baden-Württemberg</option>
+              <option>Bayern</option>
+              <option>Berlin</option>
+              <option>Brandenburg</option>
+              <option>Bremen</option>
+              <option>Hamburg</option>
+              <option>Hessen</option>
+              <option>Mecklenburg-Vorpommern</option>
+              <option>Niedersachsen</option>
+              <option>Nordrhein-Westfalen</option>
+              <option>Rheinland-Pfalz</option>
+              <option>Saarland</option>
+              <option>Sachsen</option>
+              <option>Sachsen-Anhalt</option>
+              <option>Schleswig-Holstein</option>
+              <option>Thüringen</option>
+            </select>
+          </label>
+          <button class="sync-shortcut" id="search-button" type="button" title="Suchen" aria-label="Suche öffnen">SUCHE</button>
+          <button class="sync-shortcut" id="settings-button" type="button" title="Einstellungen" aria-label="Einstellungen öffnen">SET</button>
+        </div>
+      </header>
+
+      <nav class="tab-bar" id="tab-bar" role="tablist" aria-label="Bereich wählen">
+        <button class="tab-button" data-tab="fische" type="button" role="tab" id="tabbtn-fische" aria-controls="tab-fische">Fische</button>
+        <button class="tab-button" data-tab="knoten" type="button" role="tab" id="tabbtn-knoten" aria-controls="tab-knoten">Knoten</button>
+        <button class="tab-button" data-tab="angelwissen" type="button" role="tab" id="tabbtn-angelwissen" aria-controls="tab-angelwissen">Tipps</button>
+        <button class="tab-button" data-tab="schonzeit" type="button" role="tab" id="tabbtn-schonzeit" aria-controls="tab-schonzeit">Schonzeit</button>
+        <button class="tab-button" data-tab="farbwahl" type="button" role="tab" id="tabbtn-farbwahl" aria-controls="tab-farbwahl">Farbe</button>
+      </nav>
+
+      <div class="tab-section" id="tab-fische" role="tabpanel" aria-labelledby="tabbtn-fische" tabindex="-1">
+        <section class="panel" id="view-fische-grid">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Fischarten</p>
+              <h2>Steckbriefe, Schonzeiten & Tipps</h2>
+            </div>
+          </div>
+          <p class="intro-copy">Wähle eine Fischart für Bild, Wissen zum Fang, Schonzeiten und passende Tipps.</p>
+          <div class="fischarten-grid" id="fischarten-grid"></div>
+        </section>
+
+        <section class="panel" id="view-fisch-detail" hidden>
+          <button class="ghost-button small-button fisch-detail-back" id="fisch-detail-back-button" type="button" aria-label="Zurück zu den Fischarten" title="Zurück zu den Fischarten">←</button>
+
+          <div class="fisch-detail-bild-frame" id="fisch-detail-bild-frame" hidden>
+            <img id="fisch-detail-bild" alt="">
+            <p class="fisch-detail-bildnachweis" id="fisch-detail-bildnachweis" hidden></p>
+          </div>
+          <div class="fisch-detail-head">
+            <span class="fisch-detail-icon" id="fisch-detail-icon" aria-hidden="true"></span>
+            <div>
+              <p class="section-kicker" id="fisch-detail-familie"></p>
+              <h2 id="fisch-detail-name"></h2>
+            </div>
+          </div>
+          <p class="fisch-detail-zusammenfassung" id="fisch-detail-zusammenfassung"></p>
+          <div class="fisch-detail-status" id="fisch-detail-status" aria-live="polite" hidden></div>
+
+          <section class="fisch-detail-section fisch-akkordeon" id="fisch-fangwissen">
+            <button class="fisch-akkordeon-toggle" type="button" aria-expanded="false">
+              <span class="fisch-akkordeon-title">Wissen zum Fang</span>
+              <span class="fisch-akkordeon-teaser" id="fisch-fangwissen-teaser"></span>
+              <span class="fisch-akkordeon-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="fisch-akkordeon-body" id="fisch-fangwissen-body" hidden></div>
+          </section>
+
+          <section class="fisch-detail-section">
+            <h3>Schonzeiten & Laichzeit</h3>
+            <label class="bundesland-control fisch-bundesland-control" for="bundesland-select-fisch">
+              <span>Bundesland</span>
+              <select id="bundesland-select-fisch">
+                <option>Baden-Württemberg</option>
+                <option>Bayern</option>
+                <option>Berlin</option>
+                <option>Brandenburg</option>
+                <option>Bremen</option>
+                <option>Hamburg</option>
+                <option>Hessen</option>
+                <option>Mecklenburg-Vorpommern</option>
+                <option>Niedersachsen</option>
+                <option>Nordrhein-Westfalen</option>
+                <option>Rheinland-Pfalz</option>
+                <option>Saarland</option>
+                <option>Sachsen</option>
+                <option>Sachsen-Anhalt</option>
+                <option>Schleswig-Holstein</option>
+                <option>Thüringen</option>
+              </select>
+            </label>
+            <p class="rechtshinweis-kurz">Ohne Gewähr</p>
+            <details class="rechtshinweis-details">
+              <summary>Rechtlicher Hinweis</summary>
+              <p class="rechtshinweis">Orientierung, keine Rechtsauskunft, ohne Gewähr. Momentaufnahme: Die Angaben entsprechen den Landesverordnungen zum genannten Recherchedatum und können sich jederzeit ändern. Vor dem Angeln die amtliche Landesverordnung und die Gewässer- bzw. Vereinsordnung prüfen – eine leere Schonzeit heißt nicht „ganzjährig erlaubt“.</p>
+            </details>
+            <div class="schonzeiten-table-wrap">
+              <table class="schonzeiten-table fisch-schonzeiten-table">
+                <thead>
+                  <tr>
+                    <th>Schonzeit</th>
+                    <th>Mindestmaß</th>
+                    <th>Laichzeit</th>
+                  </tr>
+                </thead>
+                <tbody id="schonzeiten-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="fisch-detail-section fisch-erkennung">
+            <h3>Erkennungsmerkmale & Verwechslung</h3>
+            <h4>Erkennungsmerkmale</h4>
+            <p id="fisch-erkennungsmerkmale"></p>
+            <h4>Verwechslung</h4>
+            <p id="fisch-verwechslung"></p>
+          </section>
+
+          <section class="fisch-detail-section fisch-akkordeon" id="fisch-verzehr">
+            <button class="fisch-akkordeon-toggle" type="button" aria-expanded="false">
+              <span class="fisch-akkordeon-title">Verzehr</span>
+              <span class="fisch-akkordeon-teaser" id="fisch-verzehr-teaser"></span>
+              <span class="fisch-akkordeon-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="fisch-akkordeon-body" id="fisch-verzehr-body" hidden></div>
+          </section>
+
+          <section class="fisch-detail-section fisch-akkordeon" id="fisch-interessant">
+            <button class="fisch-akkordeon-toggle" type="button" aria-expanded="false">
+              <span class="fisch-akkordeon-title">Interessantes Wissen</span>
+              <span class="fisch-akkordeon-teaser" id="fisch-interessant-teaser"></span>
+              <span class="fisch-akkordeon-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="fisch-akkordeon-body" id="fisch-interessant-body" hidden></div>
+          </section>
+          <section class="fisch-detail-section fisch-akkordeon fisch-tipps-section" id="fisch-tipps">
+            <button class="fisch-akkordeon-toggle" type="button" aria-expanded="false">
+              <span class="fisch-akkordeon-title" id="fisch-tipps-heading">Tipps</span>
+              <span class="fisch-akkordeon-teaser" id="fisch-tipps-teaser"></span>
+              <span class="fisch-akkordeon-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="fisch-akkordeon-body" id="fisch-tipps-body" hidden>
+              <p class="fisch-tipps-empty" id="fisch-tipps-empty" hidden></p>
+              <div class="fisch-tipps-liste" id="fisch-tipps-liste"></div>
+              <button class="ghost-button small-button full-width" id="fisch-tipps-button" type="button"></button>
+            </div>
+          </section>
+        </section>
+      </div>
+
+      <div class="tab-section" id="tab-knoten" role="tabpanel" aria-labelledby="tabbtn-knoten" tabindex="-1" hidden>
+        <section class="panel" id="view-knoten">
+          <div class="section-head">
+            <p class="section-kicker">Knotenfibel</p>
+            <span class="entry-count" id="knoten-progress">0 / 0</span>
+          </div>
+          <p class="rechtshinweis">Die Tragkraft-Angaben sind Orientierungswerte aus der Angelliteratur, keine Messwerte. Der reale Wert hängt stark von Schnurtyp, Durchmesser, Anfeuchten beim Zuziehen und sauberem Binden ab.</p>
+          <div class="knoten-scroller" id="knoten-scroller"></div>
+          <div class="navigation-row knoten-nav-row">
+            <button class="ghost-button knoten-nav-arrow" id="knoten-prev-button" type="button" aria-label="Vorheriger Knoten">←</button>
+            <button class="primary-button knoten-nav-arrow" id="knoten-next-button" type="button" aria-label="Nächster Knoten">→</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="tab-section" id="tab-angelwissen" role="tabpanel" aria-labelledby="tabbtn-angelwissen" tabindex="-1" hidden>
+        <section class="panel" id="view-home">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Filter</p>
+              <h2>Welche Tipps interessieren dich?</h2>
+            </div>
+          </div>
+          <p class="intro-copy">Wähle beliebig viele Filter. Ohne Auswahl werden alle Tipps angezeigt.</p>
+          <div class="filter-panel">
+            <section class="filter-group">
+              <p class="section-kicker">Fischart</p>
+              <div class="filter-chip-row" id="filter-fischart"></div>
+            </section>
+            <section class="filter-group">
+              <p class="section-kicker">Fischgruppe</p>
+              <div class="filter-chip-row" id="filter-fischgruppe"></div>
+            </section>
+            <section class="filter-group">
+              <p class="section-kicker">Fischfamilie</p>
+              <div class="filter-chip-row" id="filter-fischfamilie"></div>
+            </section>
+            <section class="filter-group">
+              <p class="section-kicker">Allgemein</p>
+              <div class="filter-chip-row" id="filter-allgemein"></div>
+            </section>
+            <section class="filter-group">
+              <p class="section-kicker">Gewässertyp</p>
+              <div class="filter-chip-row" id="filter-gewaessertyp"></div>
+            </section>
+            <section class="filter-group">
+              <p class="section-kicker">Kategorie</p>
+              <div class="filter-chip-row" id="filter-kategorie" hidden></div>
+              <button class="ghost-button small-button" id="toggle-kategorie-button" type="button">Kategorien anzeigen</button>
+            </section>
+          </div>
+          <div class="filter-actions">
+            <p class="filter-result" id="filter-result" aria-live="polite"></p>
+            <button class="ghost-button full-width" id="reset-filters-button" type="button">Filter zurücksetzen</button>
+            <button class="primary-button full-width" id="show-tips-button" type="button">Tipps anzeigen</button>
+          </div>
+        </section>
+
+        <section class="panel" id="view-tip" hidden>
+          <div class="section-head">
+            <button class="ghost-button small-button" id="tip-back-button" type="button">← Zurück zur Übersicht</button>
+            <span class="entry-count" id="tip-progress">0 / 0</span>
+          </div>
+          <p class="section-kicker" id="session-label">Angelwissen</p>
+          <article class="tip-card">
+            <p class="tip-context" id="tip-context"></p>
+            <p class="tip-text" id="tip-text"></p>
+            <div class="chip-row" id="tip-categories"></div>
+            <div class="tip-meta">
+              <span class="water-badge" id="tip-water" hidden></span>
+              <span id="tip-source"></span>
+            </div>
+            <p class="tip-pruefstatus" id="tip-pruefstatus" hidden></p>
+          </article>
+          <div class="navigation-row">
+            <button class="ghost-button" id="previous-button" type="button">← Zurück</button>
+            <button class="secondary-button" id="random-button" type="button">Zufällig</button>
+            <button class="primary-button" id="next-button" type="button">Weiter →</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="tab-section" id="tab-farbwahl" role="tabpanel" aria-labelledby="tabbtn-farbwahl" tabindex="-1" hidden>
+        <section class="panel" id="view-farbwahl">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Farbwahl am Wasser</p>
+              <h2>Welche Köderfarbe?</h2>
+            </div>
+          </div>
+          <p class="intro-copy">Licht, Wasser und Zielfisch antippen. Darunter stehen die Faustregel und Farben, die passen können. Die Hinweise sind markiert: belegt, teilweise belegt, unbelegt.</p>
+          <div id="farbwahl-root"></div>
+        </section>
+      </div>
+
+      <div class="tab-section" id="tab-schonzeit" role="tabpanel" aria-labelledby="tabbtn-schonzeit" tabindex="-1" hidden>
+        <section class="panel">
+          <div class="section-head">
+            <div>
+              <p class="section-kicker">Monatsübersicht</p>
+              <h2>Schonzeiten nach Bundesland</h2>
+            </div>
+          </div>
+          <p class="rechtshinweis-kurz">Ohne Gewähr</p>
+          <details class="rechtshinweis-details">
+            <summary>Rechtlicher Hinweis</summary>
+            <p class="rechtshinweis" id="schonzeit-hinweis"></p>
+          </details>
+          <div class="schonzeiten-table-wrap schonzeit-overview-wrap">
+            <table class="schonzeiten-table schonzeit-overview-table">
+              <thead>
+                <tr>
+                  <th>Fischart</th>
+                  <th>
+                    <div class="schonzeit-month-grid schonzeit-month-head" aria-label="Monate">
+                      <span>Jan</span><span>Feb</span><span>Mär</span><span>Apr</span><span>Mai</span><span>Jun</span>
+                      <span>Jul</span><span>Aug</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Dez</span>
+                    </div>
+                  </th>
+                  <th>Schonzeit</th>
+                  <th>Mindestmaß</th>
+                  <th>Laichzeit</th>
+                </tr>
+              </thead>
+              <tbody id="schonzeit-overview-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <footer class="thought-cue">
+        <p>Petri Heil – und immer eine Handbreit Wasser unterm Kiel.</p>
+        <p class="kontakt-link">Fragen, Fehler, Ideen? <a href="https://github.com/ChilliBonus/koederkompass/issues" target="_blank" rel="noopener">Schreib uns auf GitHub</a></p>
+      </footer>
+    </main>
+
+    <dialog id="search-dialog" class="app-dialog search-dialog">
+      <div class="dialog-box">
+        <div class="settings-head">
+          <p class="section-kicker">Suche</p>
+          <button class="settings-close" id="search-close-button" type="button" aria-label="Suche schließen">✕</button>
+        </div>
+        <input class="search-input" id="search-input" type="search" placeholder="Fisch, Knoten oder Stichwort …" autocomplete="off" enterkeyhint="search">
+        <div class="search-results" id="search-results" aria-live="polite"></div>
+      </div>
+    </dialog>
+
+    <dialog id="settings-dialog" class="app-dialog">
+      <div class="dialog-box">
+        <div class="settings-head">
+          <p class="section-kicker">Einstellungen</p>
+          <button class="settings-close" id="settings-close-button" type="button" aria-label="Einstellungen schließen">✕</button>
+        </div>
+
+        <div class="settings-row">
+          <div class="settings-info">
+            <b>Als App installieren</b>
+            <p><b>iPhone:</b> In Safari öffnen → Teilen-Symbol (Quadrat mit Pfeil) → „Zum Home-Bildschirm“ → „Hinzufügen“.</p>
+            <p><b>Android:</b> In Chrome öffnen → Menü (drei Punkte) → „App installieren“ oder „Zum Startbildschirm hinzufügen“.</p>
+            <p>Danach funktioniert die App auch ohne Internet, z. B. am Wasser.</p>
+          </div>
+          <button class="secondary-button small-button" id="install-button" type="button" hidden>Installieren</button>
+        </div>
+
+        <hr class="settings-divider">
+
+        <div class="settings-row">
+          <div class="settings-info">
+            <b>Updates</b>
+            <p>Kommen automatisch, sobald Internet da ist. Neue Inhalte siehst du beim nächsten Öffnen der App. Version <span id="app-version"></span></p>
+          </div>
+        </div>
+
+        <button class="primary-button full-width" id="settings-done-button" type="button">Fertig</button>
+      </div>
+    </dialog>
+
+    <script src="data.csv.js"></script>
+    <script src="data.js"></script>
+    <script src="schonzeiten.csv.js"></script>
+    <script src="schonzeiten.js"></script>
+    <script src="knoten.js"></script>
+    <script src="fischwissen.csv.js"></script>
+    <script src="fischwissen.js"></script>
+    <script src="koederbild.js"></script>
+    <script src="farbwahl.js"></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>

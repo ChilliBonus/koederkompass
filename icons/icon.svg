@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Angelwissen: Fisch über Wasserwellen">
+  <rect width="512" height="512" rx="104" fill="#174f78"/>
+  <path d="M130 219c42-67 147-75 220-10l55-49v119l-55-48c-73 65-178 57-220-12Z" fill="#f8f1dc"/>
+  <circle cx="316" cy="204" r="13" fill="#174f78"/>
+  <path d="M82 326c45-29 88-29 132 0s87 29 132 0 87-29 132 0" fill="none" stroke="#d4b96d" stroke-width="28" stroke-linecap="round"/>
+  <path d="M82 390c45-29 88-29 132 0s87 29 132 0 87-29 132 0" fill="none" stroke="#87b9d0" stroke-width="22" stroke-linecap="round"/>
+</svg>
