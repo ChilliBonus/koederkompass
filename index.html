@@ -129,18 +129,7 @@
               <summary>Rechtlicher Hinweis</summary>
               <p class="rechtshinweis">Orientierung, keine Rechtsauskunft, ohne Gewähr. Momentaufnahme: Die Angaben entsprechen den Landesverordnungen zum genannten Recherchedatum und können sich jederzeit ändern. Vor dem Angeln die amtliche Landesverordnung und die Gewässer- bzw. Vereinsordnung prüfen – eine leere Schonzeit heißt nicht „ganzjährig erlaubt“.</p>
             </details>
-            <div class="schonzeiten-table-wrap">
-              <table class="schonzeiten-table fisch-schonzeiten-table">
-                <thead>
-                  <tr>
-                    <th>Schonzeit</th>
-                    <th>Mindestmaß</th>
-                    <th>Laichzeit</th>
-                  </tr>
-                </thead>
-                <tbody id="schonzeiten-table-body"></tbody>
-              </table>
-            </div>
+            <div class="sz-karten" id="fisch-schonzeit-karten"></div>
           </section>
 
           <section class="fisch-detail-section fisch-erkennung">
@@ -282,7 +271,7 @@
         <section class="panel">
           <div class="section-head">
             <div>
-              <p class="section-kicker">Monatsübersicht</p>
+              <p class="section-kicker">Jahresübersicht</p>
               <h2>Schonzeiten nach Bundesland</h2>
             </div>
           </div>
@@ -291,25 +280,17 @@
             <summary>Rechtlicher Hinweis</summary>
             <p class="rechtshinweis" id="schonzeit-hinweis"></p>
           </details>
-          <div class="schonzeiten-table-wrap schonzeit-overview-wrap">
-            <table class="schonzeiten-table schonzeit-overview-table">
-              <thead>
-                <tr>
-                  <th>Fischart</th>
-                  <th>
-                    <div class="schonzeit-month-grid schonzeit-month-head" aria-label="Monate">
-                      <span>Jan</span><span>Feb</span><span>Mär</span><span>Apr</span><span>Mai</span><span>Jun</span>
-                      <span>Jul</span><span>Aug</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Dez</span>
-                    </div>
-                  </th>
-                  <th>Schonzeit</th>
-                  <th>Mindestmaß</th>
-                  <th>Laichzeit</th>
-                </tr>
-              </thead>
-              <tbody id="schonzeit-overview-body"></tbody>
-            </table>
+          <div class="sz-filter">
+            <input id="schonzeit-suche" type="search" placeholder="Fisch suchen, z. B. Barsch" autocomplete="off" aria-label="Fischart suchen">
+            <div class="sz-chips" id="schonzeit-chips" role="group" aria-label="Filter">
+              <button type="button" data-filter="alle" aria-pressed="true">Alle</button>
+              <button type="button" data-filter="jetzt" aria-pressed="false">Gerade geschont</button>
+              <button type="button" data-filter="mit" aria-pressed="false">Mit Schonzeit</button>
+            </div>
           </div>
+          <p class="sz-anzahl" id="schonzeit-anzahl"></p>
+          <div class="sz-karten" id="schonzeit-liste"></div>
+          <details class="sz-ganzjaehrig" id="schonzeit-ganzjaehrig" hidden><summary></summary><ul></ul></details>
         </section>
       </div>
 

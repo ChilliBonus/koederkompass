@@ -88,7 +88,7 @@
     fischDetailZusammenfassung: document.querySelector("#fisch-detail-zusammenfassung"),
     fischErkennungsmerkmale: document.querySelector("#fisch-erkennungsmerkmale"),
     fischVerwechslung: document.querySelector("#fisch-verwechslung"),
-    schonzeitenTableBody: document.querySelector("#schonzeiten-table-body"),
+    fischSchonzeitKarten: document.querySelector("#fisch-schonzeit-karten"),
     fischFangwissenToggle: document.querySelector("#fisch-fangwissen .fisch-akkordeon-toggle"),
     fischFangwissenTeaser: document.querySelector("#fisch-fangwissen-teaser"),
     fischFangwissenBody: document.querySelector("#fisch-fangwissen-body"),
@@ -106,7 +106,11 @@
     fischTippsButton: document.querySelector("#fisch-tipps-button"),
     bundeslandSelect: document.querySelector("#bundesland-select"),
     bundeslandSelectFisch: document.querySelector("#bundesland-select-fisch"),
-    schonzeitOverviewBody: document.querySelector("#schonzeit-overview-body")
+    schonzeitListe: document.querySelector("#schonzeit-liste"),
+    schonzeitSuche: document.querySelector("#schonzeit-suche"),
+    schonzeitChips: document.querySelector("#schonzeit-chips"),
+    schonzeitAnzahl: document.querySelector("#schonzeit-anzahl"),
+    schonzeitGanzjaehrig: document.querySelector("#schonzeit-ganzjaehrig")
   };
 
   // Merkt sich die Fischkarte, ueber die das Detail geoeffnet wurde, damit der
@@ -270,45 +274,52 @@
     });
     elements.schonzeitHinweis.textContent = `Orientierung, keine Rechtsauskunft, ohne Gewähr. Momentaufnahme: Die Angaben entsprechen der Landesverordnung (${state.bundesland}), recherchiert am ${datum}, und können sich jederzeit ändern. Vor dem Angeln amtliche Landesverordnung und Gewässer-/Vereinsordnung prüfen. ${hinweis}`.trim();
 
-    elements.schonzeitOverviewBody.innerHTML = "";
-    schonzeitenFuerBundesland(state.bundesland).forEach(({ gruppe, eintraege }) => {
-      const groupRow = document.createElement("tr");
-      const groupCell = document.createElement("th");
-      groupCell.colSpan = 5;
-      groupCell.scope = "rowgroup";
-      groupCell.className = "schonzeit-group-heading";
-      groupCell.textContent = gruppe;
-      groupRow.appendChild(groupCell);
-      elements.schonzeitOverviewBody.appendChild(groupRow);
+    renderSchonzeitListe();
+  }
 
-      eintraege.forEach((entry) => {
-        const row = document.createElement("tr");
-        const artCell = document.createElement("th");
-        artCell.scope = "row";
-        artCell.textContent = entry.fischart;
-        row.appendChild(artCell);
+  let schonzeitFilter = "alle";
 
-        const monthCell = document.createElement("td");
-        const monthGrid = document.createElement("div");
-        monthGrid.className = "schonzeit-month-grid";
-        const geschonteMonate = schonzeitMonate(entry.schonzeit);
-        const laichMonate = laichzeitMonate(entry.laichzeit);
-        geschonteMonate.forEach((active, index) => {
-          const laicht = laichMonate[index];
-          const month = document.createElement("span");
-          month.className = `schonzeit-month ${active ? "active" : "inactive"}${laicht ? " laicht" : ""}`;
-          const status = [active ? "geschont" : "nicht geschont", laicht ? "Laichzeit" : "keine Laichzeit"].join(", ");
-          month.setAttribute("aria-label", `${["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][index]}: ${status}`);
-          monthGrid.appendChild(month);
+  function schonzeitSuchtext(text) {
+    return String(text).toLocaleLowerCase("de-DE").replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
+  }
+
+  // Jahresübersicht: eine Karte je Art, Suche und Filter oben, ganzjährig
+  // geschonte Arten gesammelt und zugeklappt am Ende.
+  function renderSchonzeitListe() {
+    const suche = schonzeitSuchtext(elements.schonzeitSuche.value.trim());
+    const heute = new Date();
+    const gruppen = schonzeitenFuerBundesland(state.bundesland);
+    let gesamt = 0;
+    let treffer = 0;
+    const ganzjaehrig = [];
+    const html = gruppen.map(({ gruppe, eintraege }) => {
+      gesamt += eintraege.length;
+      const passend = eintraege
+        .filter((entry) => !suche || schonzeitSuchtext(entry.fischart).includes(suche))
+        .filter((entry) => {
+          if (schonzeitFilter === "jetzt") return schonzeitAktiv(entry.schonzeit, heute);
+          if (schonzeitFilter === "mit") return schonzeitBereich(entry.schonzeit).typ !== "keine";
+          return true;
         });
-        monthCell.appendChild(monthGrid);
-        row.appendChild(monthCell);
-        appendSchonzeitenCell(row, entry.schonzeit);
-        appendSchonzeitenCell(row, entry.mindestmass);
-        appendSchonzeitenCell(row, entry.laichzeit);
-        elements.schonzeitOverviewBody.appendChild(row);
+      treffer += passend.length;
+      const normal = passend.filter((entry) => {
+        if (schonzeitBereich(entry.schonzeit).typ !== "ganz") return true;
+        ganzjaehrig.push(entry);
+        return false;
       });
-    });
+      if (!normal.length) return "";
+      return `<p class="sz-gruppe">${szEsc(gruppe)}</p>${normal.map((entry) => schonzeitKarteHtml(entry, { name: entry.fischart, datum: heute })).join("")}`;
+    }).join("");
+    elements.schonzeitListe.innerHTML = html ? html + SZ_LEGENDE_HTML : (ganzjaehrig.length ? "" : `<p class="sz-leer">Keine Art gefunden.</p>`);
+    elements.schonzeitAnzahl.textContent = `${treffer} von ${gesamt} Arten · ${state.bundesland}`;
+    const box = elements.schonzeitGanzjaehrig;
+    box.hidden = ganzjaehrig.length === 0;
+    box.querySelector("summary").textContent = `Ganzjährig geschont (${ganzjaehrig.length})`;
+    box.querySelector("ul").innerHTML = ganzjaehrig.map((entry) => {
+      const zusatz = entry.schonzeit.replace(/^ganzjährig geschont\s*/i, "");
+      return `<li>${szEsc(entry.fischart)}${zusatz ? ` <small>${szEsc(zusatz)}</small>` : ""}</li>`;
+    }).join("");
+    if (suche && ganzjaehrig.length && !html) box.open = true;
   }
 
   // ---------- Fische ----------
@@ -321,9 +332,9 @@
     return SCHONZEITEN_ENTRIES.filter((entry) => fisch.schonzeitenFischart.includes(entry.fischart));
   }
 
-  function istFischGeschont(fisch, monat = new Date().getMonth()) {
+  function istFischGeschont(fisch, datum = new Date()) {
     return schonzeitenEintraegeFuerFisch(fisch).some((entry) => {
-      return entry.bundesland === state.bundesland && schonzeitMonate(entry.schonzeit)[monat];
+      return entry.bundesland === state.bundesland && schonzeitAktiv(entry.schonzeit, datum);
     });
   }
 
@@ -404,50 +415,22 @@
     });
   }
 
-  function appendSchonzeitenCell(row, value, colSpan) {
-    const cell = document.createElement("td");
-    cell.textContent = value || "—";
-    if (colSpan) cell.colSpan = colSpan;
-    row.appendChild(cell);
-  }
-
   function renderSchonzeitenGruppiert(fischartListe) {
-    elements.schonzeitenTableBody.innerHTML = "";
     if (fischartListe.length === 0) {
-      const row = document.createElement("tr");
-      const cell = document.createElement("td");
-      cell.colSpan = 3;
-      cell.className = "schonzeiten-missing";
-      cell.textContent = "Noch nicht recherchiert.";
-      row.appendChild(cell);
-      elements.schonzeitenTableBody.appendChild(row);
+      elements.fischSchonzeitKarten.innerHTML = `<p class="sz-leer">Noch nicht recherchiert.</p>`;
       return;
     }
-
     const gruppen = schonzeitenGruppiertFuerFischarten(fischartListe);
     const mehrereVarianten = gruppen.length > 1;
-    gruppen.forEach(({ fischart, eintraege }) => {
-      if (mehrereVarianten) {
-        const groupRow = document.createElement("tr");
-        const groupCell = document.createElement("th");
-        groupCell.colSpan = 3;
-        groupCell.scope = "rowgroup";
-        groupCell.className = "schonzeit-group-heading";
-        groupCell.textContent = fischart;
-        groupRow.appendChild(groupCell);
-        elements.schonzeitenTableBody.appendChild(groupRow);
-      }
-      const row = document.createElement("tr");
+    const karten = gruppen.map(({ fischart, eintraege }) => {
       const entry = eintraege[BUNDESLAND_REIHENFOLGE.indexOf(state.bundesland)];
-      if (entry) {
-        appendSchonzeitenCell(row, entry.schonzeit);
-        appendSchonzeitenCell(row, entry.mindestmass);
-        appendSchonzeitenCell(row, entry.laichzeit);
-      } else {
-        appendSchonzeitenCell(row, "Keine landesweite Einzelregel gefunden – lokale Gewässerordnung kann abweichen", 3);
+      const name = mehrereVarianten ? fischart : "";
+      if (!entry) {
+        return `<div class="sz-card">${name ? `<div class="sz-head"><span class="sz-name">${szEsc(name)}</span></div>` : ""}<p class="sz-facts">Keine landesweite Einzelregel gefunden – lokale Gewässerordnung kann abweichen.</p></div>`;
       }
-      elements.schonzeitenTableBody.appendChild(row);
-    });
+      return schonzeitKarteHtml(entry, { name });
+    }).join("");
+    elements.fischSchonzeitKarten.innerHTML = karten + SZ_LEGENDE_HTML;
   }
 
   function toggleFischAkkordeon(toggleButton, body) {
@@ -851,6 +834,14 @@
   function wireEvents() {
     elements.bundeslandSelect.addEventListener("change", () => setBundesland(elements.bundeslandSelect.value));
     elements.bundeslandSelectFisch.addEventListener("change", () => setBundesland(elements.bundeslandSelectFisch.value));
+    elements.schonzeitSuche.addEventListener("input", renderSchonzeitListe);
+    elements.schonzeitChips.addEventListener("click", (event) => {
+      const chip = event.target.closest("button[data-filter]");
+      if (!chip) return;
+      schonzeitFilter = chip.dataset.filter;
+      elements.schonzeitChips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === chip)));
+      renderSchonzeitListe();
+    });
     elements.settingsButton.addEventListener("click", openSettings);
     elements.settingsCloseButton.addEventListener("click", () => elements.settingsDialog.close());
     elements.settingsDoneButton.addEventListener("click", () => elements.settingsDialog.close());
