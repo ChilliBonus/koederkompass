@@ -1,4 +1,4 @@
-// Farbwahl am Wasser: Licht -> Wasser -> Zielfisch -> Farbvorschlag mit eigenen Koedern.
+// Farbwahl am Wasser: Licht -> Wasser -> Farbvorschlag (gilt fuer Barsch, Zander und Hecht gleich) mit eigenen Koedern.
 (function () {
   "use strict";
 
@@ -42,11 +42,6 @@
       ["gruen", "Grünlich", "Algen, nährstoffreich, Köder nach ca. 30 cm weg", "Planktontrübung · eutroph"],
       ["lehmig", "Lehmig", "Milchig-braun nach Regen oder Hochwasser", "Schwebstofftrübung · mineralisch"],
       ["braun", "Braun (Moor)", "Tee- bis colafarben, oft klar, aber dunkel", "Braunwasser · huminstoffreich · dystroph"]
-    ] },
-    { key: "fisch", title: "Zielfisch?", options: [
-      ["barsch", "Barsch", "Sichtjäger, sieht Grün bis Orange"],
-      ["zander", "Zander", "Sieht im Zwielicht sehr gut"],
-      ["hecht", "Hecht", "Wenig zu Farben erforscht"]
     ] }
   ];
 
@@ -87,26 +82,24 @@
     };
   }
 
-  const FISH = { barsch: "Barsch", zander: "Zander", hecht: "Hecht" };
   const UV = ["KL", "IV"];
 
   // Alle Hinweise an einer Stelle. "wenn" entscheidet, ob ein Hinweis zur aktuellen
   // Auswahl passt; ohne "wenn" gilt er immer. "tipp" = Nummer in der Angelwissen-Datenbank.
   const RULES = [
     { t: "ok", x: "Barsch, Zander und Hecht haben nur Sehzellen für Grün (ca. 533 nm) und Orange-Rot (ca. 605 nm), keine für Blau oder UV. Blau sehen sie nur als hell oder dunkel.", tipp: 33 },
-    { t: "ok", x: "Der Barsch sieht Grün, Gelb, Orange und Rot am besten. Blaue Köder und reine UV-Effekte bringen bei ihm nichts.", tipp: 33, wenn: (s) => s.fisch === "barsch" },
-    { t: "ok", x: "Der Barsch ist ein Sichtjäger: tagsüber aktiv, Spitzen morgens und abends, nachts kaum.", tipp: 35, wenn: (s) => s.fisch === "barsch" },
-    { t: "warn", x: "Beim Barsch zählt der Kontrast zum Wasser mehr als die Lieblingsfarbe: klares Wasser weiß oder silbrig, braunes Wasser gelb oder orange, grün-algiges Wasser eher dunkel bis schwarz.", tipp: 34, wenn: (s) => s.fisch === "barsch" },
-    { t: "ok", x: "Der Zander sieht bei wenig Licht sehr gut (Restlichtverstärker im Auge) und jagt in der Dämmerung am erfolgreichsten. Dann zählt Kontrast mehr als der genaue Farbton.", tipp: 59, wenn: (s) => s.fisch === "zander" || s.licht === "daemmerung" },
-    { t: "warn", x: "Zander: im trüben Wasser und in der Dämmerung grelle Töne (Chartreuse, Firetiger, Orange) oder harte Hell-Dunkel-Kontraste, im klaren Wasser bei Tageslicht gedeckte Naturtöne mit etwas Glitter.", tipp: 64, wenn: (s) => s.fisch === "zander" },
-    { t: "warn", x: "Hecht: Bei schlechter Sicht ortet er Beute über die Seitenlinie. In trübem Wasser, in der Dämmerung und nachts deshalb dunkle, kontrastreiche Farben und Köder mit viel Druckwelle, im klaren Wasser dezente Naturfarben.", tipp: 48, wenn: (s) => s.fisch === "hecht" },
-    { t: "unk", x: "Zu Köderfarben beim Hecht gibt es keine eigene Studie. Die Faustregel gilt sinngemäß.", wenn: (s) => s.fisch === "hecht" },
+    { t: "ok", x: "Der Barsch ist ein Sichtjäger: tagsüber aktiv, Spitzen morgens und abends, nachts kaum.", tipp: 35, wenn: (s) => s.licht === "nacht" },
+    { t: "warn", x: "Beim Barsch zählt der Kontrast zum Wasser mehr als die Lieblingsfarbe: klares Wasser weiß oder silbrig, braunes Wasser gelb oder orange, grün-algiges Wasser eher dunkel bis schwarz.", tipp: 34, wenn: (s) => s.licht !== "nacht" },
+    { t: "ok", x: "Der Zander sieht bei wenig Licht sehr gut (Restlichtverstärker im Auge) und jagt in der Dämmerung am erfolgreichsten. Dann zählt Kontrast mehr als der genaue Farbton.", tipp: 59, wenn: (s) => s.licht === "daemmerung" || s.licht === "nacht" },
+    { t: "warn", x: "Zander: im trüben Wasser und in der Dämmerung grelle Töne (Chartreuse, Firetiger, Orange) oder harte Hell-Dunkel-Kontraste, im klaren Wasser bei Tageslicht gedeckte Naturtöne mit etwas Glitter.", tipp: 64, wenn: (s) => s.wasser !== "klar" || s.licht === "daemmerung" },
+    { t: "warn", x: "Hecht: Bei schlechter Sicht ortet er Beute über die Seitenlinie. In trübem Wasser, in der Dämmerung und nachts deshalb dunkle, kontrastreiche Farben und Köder mit viel Druckwelle, im klaren Wasser dezente Naturfarben.", tipp: 48, wenn: (s) => s.wasser !== "klar" || s.licht === "daemmerung" || s.licht === "nacht" },
+    { t: "unk", x: "Zu Köderfarben beim Hecht gibt es keine eigene Studie. Die Faustregel gilt sinngemäß." },
     { t: "ok", x: "Klares Wasser: Rot verschwindet mit der Tiefe zuerst und wirkt dann dunkel. Braun-trübes Wasser: Blau verschwindet zuerst, Gelb, Orange und Rot tragen weiter.", tipp: 34, wenn: (s) => s.wasser === "klar" || s.wasser === "braun" },
     { t: "warn", x: "Bei klarem Wasser sieht der Fisch den Köder genau. Natürliche, unauffällige Farben wirken dann am wenigsten verdächtig; im trüben Wasser braucht es auffällige, kontrastreiche Farben.", tipp: 135, wenn: (s) => s.licht !== "nacht" },
     { t: "ok", x: "Braunes Moorwasser (Fachbegriff: Braunwasser, dystroph) färbt durch gelöste Huminstoffe. Sie schlucken Licht, vor allem Blau, statt es zu streuen. Das Wasser kann klar sein, ist aber dunkel.", quelle: "Recherche 2026-12", wenn: (s) => s.wasser === "braun" },
     { t: "ok", x: "Grünliches Wasser (Fachbegriff: Planktontrübung, nährstoffreich = eutroph) kommt von schwebenden Algen. Sie streuen das Licht und schlucken Blau und Rot, Grün bleibt am längsten übrig.", quelle: "Recherche 2026-12", wenn: (s) => s.wasser === "gruen" },
     { t: "ok", x: "Lehmiges Wasser (Fachbegriff: Schwebstofftrübung) kommt von Ton und Lehm, meist nach Regen oder bei Hochwasser. Die Teilchen streuen alle Farben, Farben verblassen, übrig bleibt der Hell-Dunkel-Kontrast.", quelle: "Recherche 2026-12", wenn: (s) => s.wasser === "lehmig" },
-    { t: "ok", x: "In Algen- und Lehmtrübung entdeckt der Hecht Beute deutlich später als in braunem Moorwasser, weil Trübung das Licht streut und Moorwasser es nur schluckt.", quelle: "Studie Universität Lund", wenn: (s) => s.fisch === "hecht" && s.wasser !== "klar" },
+    { t: "ok", x: "In Algen- und Lehmtrübung entdeckt der Hecht Beute deutlich später als in braunem Moorwasser, weil Trübung das Licht streut und Moorwasser es nur schluckt.", quelle: "Studie Universität Lund", wenn: (s) => s.wasser !== "klar" },
     { t: "warn", x: "Wie Licht sich in braunem, grünem und lehmigem Wasser verhält, ist belegt. Welche Köderfarbe dort am besten fängt, hat keine Studie geprüft – das ist Anglerpraxis.", wenn: (s) => s.wasser !== "klar" },
     { t: "warn", x: "Nachts zählt der Umriss, kaum die Farbe. Eine Praxisregel sagt: dunkel gegen den helleren Himmel. Eine andere: hell mit Glitter und UV. Keine Studie entscheidet – am besten beides ausprobieren.", wenn: (s) => s.licht === "nacht" },
     { t: "warn", x: "Pink ist für den Barsch vor allem ein Rot-Ton plus Helligkeit. Es wirkt über Auffälligkeit.", wenn: (s, ids) => ids.includes("C21") },
@@ -120,13 +113,13 @@
 
   const TAG = { ok: ["belegt", "fw-ok"], warn: ["teilweise", "fw-warn"], unk: ["unbelegt", "fw-unk"] };
   const LABEL = { sonne: "Sonne", wolken: "Wolken", daemmerung: "Dämmerung", nacht: "Nacht", klar: "klares Wasser", gruen: "grünliches Wasser", lehmig: "lehmiges Wasser", braun: "braunes Moorwasser" };
-  const DEFAULT = { licht: "wolken", wasser: "lehmig", fisch: "barsch" };
+  const DEFAULT = { licht: "wolken", wasser: "lehmig" };
   const STORE_KEY = "angelwissen-farbwahl";
 
   let state = { ...DEFAULT };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if (saved && saved.licht && saved.wasser && saved.fisch) state = saved;
+    if (saved && saved.licht && saved.wasser) state = { licht: saved.licht, wasser: saved.wasser };
     if (state.wasser === "trueb") state.wasser = "lehmig"; // frühere Option "Trüb"
   } catch (e) { /* ohne Speicher weiter */ }
 
@@ -157,7 +150,7 @@
     }).join("");
     const passend = RULES.filter((r) => !r.wenn || r.wenn(state, ids));
     return `
-      <p class="section-kicker">${LABEL[state.licht]} · ${LABEL[state.wasser]} · ${FISH[state.fisch]}</p>
+      <p class="section-kicker">${LABEL[state.licht]} · ${LABEL[state.wasser]}</p>
       <div class="fw-rule">
         <p class="fw-label">Faustregel nach Licht und Wasser</p>
         <p>${esc(c.rule)}</p>
