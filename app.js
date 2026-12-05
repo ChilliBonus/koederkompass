@@ -824,7 +824,25 @@
   async function setupServiceWorker() {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
     try {
+      // Installierte App: iOS und Android holen eine geöffnete App beim Wechsel
+      // vom Startbildschirm nur aus dem Speicher zurück, ohne neu zu laden.
+      // Darum beim Zurückkehren nach einer neuen Version fragen; übernimmt der
+      // neue Service Worker, lädt die Seite einmal neu und zeigt den neuen Stand.
+      const hatteVersion = Boolean(navigator.serviceWorker.controller);
+      let neuGeladen = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hatteVersion || neuGeladen) return;
+        neuGeladen = true;
+        window.location.reload();
+      });
       state.registration = await navigator.serviceWorker.register("./service-worker.js");
+      const nachUpdateFragen = () => {
+        if (document.visibilityState === "visible" && navigator.onLine !== false) state.registration.update().catch(() => {});
+      };
+      document.addEventListener("visibilitychange", nachUpdateFragen);
+      window.addEventListener("focus", nachUpdateFragen);
+      window.addEventListener("online", nachUpdateFragen);
+      setInterval(nachUpdateFragen, 30 * 60 * 1000);
       await navigator.serviceWorker.ready;
     } catch (error) {
       console.warn("Service worker registration failed", error);

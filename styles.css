@@ -32,6 +32,8 @@
 
 * { box-sizing: border-box; }
 html { min-height: 100%; background: var(--bg); }
+/* Kein seitliches Verschieben der Seite auf dem Handy */
+html, body { overflow-x: clip; }
 body {
   min-height: 100%;
   margin: 0;
@@ -228,15 +230,16 @@ h2 { margin-bottom: 0; font-size: 1.12rem; }
 .fisch-detail-section { margin-bottom: 18px; }
 .fisch-detail-section h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
 /* Schonzeit-Karten mit taggenauem Jahresbalken (Fischkarte und Jahresübersicht) */
-.sz-karten { display: grid; gap: 10px; }
+.sz-karten { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .sz-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 12px 10px; }
-.sz-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.sz-name { font-weight: 700; color: var(--text); }
+.sz-card { min-width: 0; }
+.sz-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 8px; }
+.sz-name { font-weight: 700; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
 .sz-status { font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; border: 1px solid var(--line); }
 .sz-status.sz-geschont { background: var(--protected-soft); color: var(--protected); border-color: var(--protected); }
 .sz-status.sz-frei { background: var(--surface-strong); color: var(--text); }
 .sz-status.sz-ohne { background: transparent; color: var(--muted); }
-.sz-facts { margin: 6px 0 22px; font-size: var(--font-size-body); color: var(--muted); line-height: 1.5; }
+.sz-facts { overflow-wrap: anywhere; margin: 6px 0 22px; font-size: var(--font-size-body); color: var(--muted); line-height: 1.5; }
 .sz-facts b { color: var(--text); font-weight: 600; }
 .sz-leer { color: var(--muted); font-style: italic; }
 .sz-year { position: relative; }

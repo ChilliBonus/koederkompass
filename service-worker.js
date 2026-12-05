@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "angelwissen-shell-";
-const CACHE_NAME = `${CACHE_PREFIX}v78`;
+const CACHE_NAME = `${CACHE_PREFIX}v79`;
 const APP_SHELL = [
   "./",
   "./index.html",
